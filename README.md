@@ -29,18 +29,19 @@ Hands-on exercises from **[DevOps with Kubernetes](https://courses.mooc.fi/org/u
 
 ```mermaid
 flowchart LR
-    U[Browser<br/>localhost:8081] --> T[Traefik Ingress]
-    T -- "/" --> LS[log-output-svc<br/>ClusterIP]
-    T -- "/pingpong" --> PS[ping-pong-svc<br/>ClusterIP]
-    LS --> LP[log-output pod]
-    PS --> PP[ping-pong pod]
+    U["Browser (localhost:8081)"] --> T["Traefik Ingress"]
+    T -->|"path: /"| LS["log-output-svc (ClusterIP)"]
+    T -->|"path: /pingpong"| PS["ping-pong-svc (ClusterIP)"]
+    LS --> LP["log-output pod"]
+    PS --> PP["ping-pong pod"]
 ```
 
 ## 🚀 Run it locally
 
 ```bash
 k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0
-kubectl apply -f log_output/manifests/ -f ping_pong/manifests/deployment.yaml -f ping_pong/manifests/service.yaml
+kubectl apply -f log_output/manifests/
+kubectl apply -f ping_pong/manifests/deployment.yaml -f ping_pong/manifests/service.yaml
 # open http://localhost:8081 and http://localhost:8081/pingpong
 ```
 
