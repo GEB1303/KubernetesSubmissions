@@ -1,17 +1,28 @@
 apiVersion: apps/v1                # API donde viven los Deployments
 kind: Deployment                   # Tipo de recurso: Deployment (el "jefe de turno" que mantiene los pods)
 metadata:                          # Datos que identifican al recurso
-  name: log-output-dep             # Nombre del Deployment
+  name: log-output-dep             # Nombre del Deployment (el mismo de antes)
 spec:                              # Cómo debe comportarse el Deployment
   replicas: 1                      # Cuántos pods deben estar corriendo
   selector:                        # Cómo reconoce el Deployment a SUS pods
     matchLabels:                   # Debe coincidir con las etiquetas de la plantilla de abajo
-      app: log-output              # Etiqueta que buscan el Deployment (y después el Service)
+      app: log-output              # Etiqueta que buscan el Deployment y el Service
   template:                        # Plantilla ("molde") para crear cada pod
     metadata:                      # Datos de cada pod
       labels:                      # Etiquetas que llevará cada pod
         app: log-output            # Debe ser igual al selector de arriba
     spec:                          # Qué corre dentro del pod
-      containers:                  # Lista de contenedores del pod
-        - name: log-output         # Nombre del contenedor
-          image: gabrielechegollen/log-output:1.7  # Imagen con tag NUEVO (la "edición" 1.7)
+      volumes:                     # Volúmenes disponibles en el pod (los "cajones")
+        - name: shared-logs        # Nombre del cajón; los contenedores lo usan con este nombre
+          emptyDir: {}             # Tipo emptyDir: carpeta vacía que vive y muere con el pod
+      containers:                  # Lista de contenedores del pod (ahora son DOS)
+        - name: log-writer         # Contenedor 1: el que escribe las notas
+          image: gabrielechegollen/log-output-writer:1.10  # Imagen del writer (tag nuevo 1.10)
+          volumeMounts:            # Dónde monta este contenedor el cajón
+            - name: shared-logs    # Usa el cajón "shared-logs" definido arriba
+              mountPath: /usr/src/app/files  # Carpeta donde el writer escribe log.txt
+        - name: log-reader         # Contenedor 2: el que atiende la ventanilla HTTP
+          image: gabrielechegollen/log-output-reader:1.10  # Imagen del reader (tag nuevo 1.10)
+          volumeMounts:            # Dónde monta este contenedor el cajón
+            - name: shared-logs    # El MISMO cajón que el writer
+              mountPath: /usr/src/app/files  # Misma carpeta: aquí lee log.txt
