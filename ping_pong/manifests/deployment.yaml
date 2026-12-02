@@ -12,6 +12,13 @@ spec:                              # Cómo debe comportarse el Deployment
       labels:                      # Etiquetas que llevará cada pod
         app: ping-pong             # Debe ser igual al selector de arriba
     spec:                          # Qué corre dentro del pod
+      volumes:                     # Volúmenes disponibles en el pod
+        - name: shared-data        # Nombre interno del volumen
+          persistentVolumeClaim:   # Usa una bodega persistente (no un cajón emptyDir)
+            claimName: shared-claim  # La solicitud definida en volumes/persistentvolumeclaim.yaml
       containers:                  # Lista de contenedores del pod
         - name: ping-pong          # Nombre del contenedor
-          image: gabrielechegollen/ping-pong:1.9  # Imagen de ping-pong, tag del ejercicio 1.9
+          image: gabrielechegollen/ping-pong:1.11  # Imagen nueva: guarda el contador en la bodega
+          volumeMounts:            # Dónde monta este contenedor la bodega
+            - name: shared-data    # El volumen definido arriba
+              mountPath: /usr/src/app/data  # Aquí escribe pingpong.txt

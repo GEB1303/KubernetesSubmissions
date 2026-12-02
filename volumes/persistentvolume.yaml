@@ -1,0 +1,21 @@
+apiVersion: v1                     # API básica donde viven los PersistentVolumes
+kind: PersistentVolume             # Tipo de recurso: la "bodega" del edificio
+metadata:                          # Datos que identifican al recurso
+  name: shared-pv                  # Nombre de la bodega compartida
+spec:                              # Características de la bodega
+  storageClassName: shared-storage # "Categoría"; el PVC la pedirá por este nombre
+  capacity:                        # Tamaño disponible
+    storage: 1Gi                   # 1 GiB (suficiente para archivos pequeños)
+  volumeMode: Filesystem           # Se monta en los pods como una carpeta normal
+  accessModes:                     # Quién puede usarla y cómo
+    - ReadWriteOnce                # Lectura/escritura desde UN nodo (varios pods en ese nodo sí pueden)
+  local:                           # Tipo "local": usa una carpeta del disco de un nodo
+    path: /tmp/kube-shared         # Carpeta creada en el nodo agent-0
+  nodeAffinity:                    # Obligatorio en "local": en qué nodo está la bodega
+    required:                      # Regla obligatoria
+      nodeSelectorTerms:           # Condiciones para elegir nodo
+        - matchExpressions:        # Condición basada en etiquetas del nodo
+            - key: kubernetes.io/hostname  # Etiqueta: nombre del nodo
+              operator: In         # El valor debe estar en la lista
+              values:              # Nodos permitidos
+                - k3d-k3s-default-agent-0  # Solo agent-0 (ahí está /tmp/kube-shared)

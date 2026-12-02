@@ -1,0 +1,11 @@
+apiVersion: v1                     # API básica donde viven los PersistentVolumeClaims
+kind: PersistentVolumeClaim        # Tipo de recurso: la "solicitud" de bodega
+metadata:                          # Datos que identifican al recurso
+  name: shared-claim               # Nombre de la solicitud; ambos Deployments la usarán
+spec:                              # Qué estamos pidiendo
+  storageClassName: shared-storage # Misma categoría que el PV
+  accessModes:                     # Cómo la queremos usar
+    - ReadWriteOnce                # Igual que el PV
+  resources:                       # Recursos solicitados
+    requests:                      # Mínimo necesario
+      storage: 1Gi                 # 1 GiB

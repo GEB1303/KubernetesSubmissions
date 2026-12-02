@@ -15,14 +15,14 @@ Hands-on exercises from **[DevOps with Kubernetes](https://courses.mooc.fi/org/u
 - Declarative **Deployments** with YAML manifests and `kubectl apply`
 - **Services** (NodePort and ClusterIP) and **Ingress** with path-based routing
 - Debugging with `kubectl describe`, `logs`, Events and **Freelens**
-- Volumes and persistent storage *(in progress)*
+- Volumes: `emptyDir` and local **PersistentVolumes / PersistentVolumeClaims**
 
 ## 📦 Applications
 
 | App | Description | Docker image |
 |-----|-------------|--------------|
-| [`log_output`](./log_output) | Writer + reader containers sharing an `emptyDir` volume; serves the latest timestamp and ID over HTTP | `gabrielechegollen/log-output-writer`, `gabrielechegollen/log-output-reader` |
-| [`ping_pong`](./ping_pong) | Counts requests to `/pingpong` | `gabrielechegollen/ping-pong` |
+| [`log_output`](./log_output) | Writer + reader containers sharing an `emptyDir`; also shows the ping-pong count from a shared PersistentVolume | `gabrielechegollen/log-output-writer`, `gabrielechegollen/log-output-reader` |
+| [`ping_pong`](./ping_pong) | Counts requests to `/pingpong` and persists the count in a PersistentVolume | `gabrielechegollen/ping-pong` |
 | [`todo_app`](./todo_app) | Course project: a Todo web app that grows each exercise | `gabrielechegollen/todo-app` |
 
 ## 🏗️ Current architecture
@@ -34,12 +34,16 @@ flowchart LR
     T -->|"path: /pingpong"| PS["ping-pong-svc (ClusterIP)"]
     LS --> LP["log-output pod"]
     PS --> PP["ping-pong pod"]
+    PP -->|"writes count"| PV[("shared-pv (PersistentVolume)")]
+    PV -->|"reads count"| LP
 ```
 
 ## 🚀 Run it locally
 
 ```bash
 k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0
+docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube-shared
+kubectl apply -f volumes/
 kubectl apply -f log_output/manifests/
 kubectl apply -f ping_pong/manifests/deployment.yaml -f ping_pong/manifests/service.yaml
 # open http://localhost:8081 and http://localhost:8081/pingpong
@@ -59,11 +63,12 @@ kubectl apply -f ping_pong/manifests/deployment.yaml -f ping_pong/manifests/serv
 - [1.8](https://github.com/GEB1303/KubernetesSubmissions/tree/1.8/todo_app) — The project, step 5 (Ingress)
 - [1.9](https://github.com/GEB1303/KubernetesSubmissions/tree/1.9/ping_pong) — More services (shared Ingress: [log_output/manifests](https://github.com/GEB1303/KubernetesSubmissions/tree/1.9/log_output/manifests))
 - [1.10](https://github.com/GEB1303/KubernetesSubmissions/tree/1.10/log_output) — Even more services (two containers sharing an emptyDir volume)
+- [1.11](https://github.com/GEB1303/KubernetesSubmissions/tree/1.11) — Persisting data (ping-pong and Log output share a PersistentVolume: [volumes/](https://github.com/GEB1303/KubernetesSubmissions/tree/1.11/volumes))
 
 ## 📈 Progress
 
 - ✅ Chapter 1 — Getting started
-- 🔄 Chapter 2 — Kubernetes basics (exercises 1.1–1.10 completed)
+- 🔄 Chapter 2 — Kubernetes basics (exercises 1.1–1.11 completed)
 - ⏳ Chapters 3–5 — Including Google Kubernetes Engine (GKE)
 
 ---
