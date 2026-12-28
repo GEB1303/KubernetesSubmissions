@@ -1,0 +1,10 @@
+apiVersion: v1                    # API donde viven los PVC
+kind: PersistentVolumeClaim      # Tipo: un "vale" que pide almacenamiento
+metadata:
+  name: image-cache-claim        # Nombre del vale (lo usará el deployment)
+spec:
+  accessModes:
+    - ReadWriteOnce              # Un solo nodo lo monta para lectura/escritura
+  resources:
+    requests:
+      storage: 100Mi            # Cuánto espacio pedimos (suficiente para una imagen)

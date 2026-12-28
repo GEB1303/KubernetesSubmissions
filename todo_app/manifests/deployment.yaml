@@ -1,17 +1,24 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: apps/v1                          # API de los Deployments
+kind: Deployment                             # Tipo: Deployment (mantiene el pod vivo)
 metadata:
-  name: todo-app-dep
+  name: todo-app-dep                         # Nombre del Deployment
 spec:
-  replicas: 1
+  replicas: 1                                # Un solo pod
   selector:
     matchLabels:
-      app: todo-app
+      app: todo-app                          # Reconoce a sus pods por esta etiqueta
   template:
     metadata:
       labels:
-        app: todo-app
+        app: todo-app                        # Etiqueta que lleva cada pod
     spec:
+      volumes:                               # Volúmenes disponibles para el pod
+        - name: image-cache                  # Nombre interno del volumen
+          persistentVolumeClaim:
+            claimName: image-cache-claim     # Usa el "vale" PVC del paso anterior
       containers:
-        - name: todo-app
-          image: gabrielechegollen/todo-app:1.5
+        - name: todo-app                     # Nombre del contenedor
+          image: gabrielechegollen/todo-app:1.12   # Imagen con el tag del ejercicio
+          volumeMounts:                      # Dónde se monta el volumen dentro del contenedor
+            - name: image-cache              # Debe coincidir con el nombre de arriba
+              mountPath: /app/files          # Carpeta donde el código guarda la imagen
