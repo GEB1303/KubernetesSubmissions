@@ -74,3 +74,4 @@ kubectl apply -f ping_pong/manifests/deployment.yaml -f ping_pong/manifests/serv
 ---
 👤 **Gabriel Echegollen** · [GitHub](https://github.com/GEB1303)
 - [1.12](https://github.com/GEB1303/KubernetesSubmissions/tree/1.12/todo_app)
+- [1.13](https://github.com/GEB1303/KubernetesSubmissions/tree/1.13/todo_app)

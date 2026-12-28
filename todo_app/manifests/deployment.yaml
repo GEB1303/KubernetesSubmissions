@@ -18,7 +18,7 @@ spec:
             claimName: image-cache-claim     # Usa el "vale" PVC del paso anterior
       containers:
         - name: todo-app                     # Nombre del contenedor
-          image: gabrielechegollen/todo-app:1.12   # Imagen con el tag del ejercicio
+          image: gabrielechegollen/todo-app:1.13   # Imagen con el tag del ejercicio
           volumeMounts:                      # Dónde se monta el volumen dentro del contenedor
             - name: image-cache              # Debe coincidir con el nombre de arriba
               mountPath: /app/files          # Carpeta donde el código guarda la imagen
