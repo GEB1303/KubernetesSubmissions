@@ -1,29 +1,34 @@
-const http = require('http');                          // Módulo de Node para crear servidores web
-const fs = require('fs');                              // Módulo de Node para leer archivos
+const http = require('http');                          // Modulo de Node para crear servidores web
+const fs = require('fs');                              // Modulo de Node para leer archivos
 
 const PORT = process.env.PORT || 3000;                 // Puerto: variable PORT o 3000 por defecto
-const logFile = '/usr/src/app/files/log.txt';          // Cajón interno (emptyDir): notas del writer
-const pongFile = '/usr/src/app/data/pingpong.txt';     // Bodega compartida (PVC): contador de ping-pong
+const logFile = '/usr/src/app/files/log.txt';          // Cajon interno (emptyDir): notas del writer
+const PINGPONG_URL = 'http://ping-pong-svc:2345/pongs'; // A quien le pedimos el contador por HTTP
 
-const lastLine = () => {                               // Devuelve la nota más reciente del writer
-  if (!fs.existsSync(logFile)) return null;            // Si el writer aún no escribe nada, no hay nota
-  const lines = fs.readFileSync(logFile, 'utf8').trim().split('\n'); // Lee todo y lo separa por líneas
-  return lines[lines.length - 1];                      // Toma la última línea
+const lastLine = () => {                               // Devuelve la nota mas reciente del writer
+  if (!fs.existsSync(logFile)) return null;
+  const lines = fs.readFileSync(logFile, 'utf8').trim().split('\n');
+  return lines[lines.length - 1];
 };
 
-const pongs = () =>                                    // Devuelve el contador de ping-pong
-  fs.existsSync(pongFile)                              // ¿Ping-pong ya guardó algo en la bodega?
-    ? Number(fs.readFileSync(pongFile, 'utf8')) || 0   // Sí: usa ese número
-    : 0;                                               // No: todavía 0 visitas
+async function getPongs() {                            // Pide el contador a ping-pong por HTTP
+  try {
+    const res = await fetch(PINGPONG_URL);             // Llama a ping-pong-svc por su nombre DNS
+    return (await res.text()).trim();                  // Devuelve el numero que respondio
+  } catch {
+    return 'N/A';                                      // Si ping-pong no responde, lo marcamos
+  }
+}
 
-const server = http.createServer((req, res) => {       // La "ventanilla": atiende cada petición HTTP
-  const line = lastLine();                             // Busca la nota más reciente
-  if (!line) {                                         // Si todavía no hay nota...
-    res.writeHead(503, { 'Content-Type': 'text/plain' }); // 503 = servicio aún no listo
+const server = http.createServer(async (req, res) => { // La ventanilla HTTP
+  const line = lastLine();                             // Busca la nota mas reciente
+  if (!line) {                                         // Si todavia no hay nota...
+    res.writeHead(503, { 'Content-Type': 'text/plain' });
     return res.end('No log yet, try again in a few seconds');
   }
-  res.writeHead(200, { 'Content-Type': 'text/plain' }); // 200 = OK; responde texto plano
-  res.end(`${line}.\nPing / Pongs: ${pongs()}`);       // Nota + contador, con el formato del ejercicio
+  const pongs = await getPongs();                      // Pide el contador por HTTP
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end(`${line}.\nPing / Pongs: ${pongs}`);         // Nota + contador, mismo formato del ejercicio
 });
 
-server.listen(PORT, () => console.log(`Server started in port ${PORT}`)); // Avisa en los logs que arrancó
+server.listen(PORT, () => console.log(`Server started in port ${PORT}`));
